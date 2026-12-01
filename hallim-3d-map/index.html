@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한림읍 3D 사업지도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  계획서 부록 지도첩 — 담백하고 정확하게, 사업 정보는 원문 그대로
+   IDEA   현무암 해안선 위에 사업을 꽂아 둔 '읍 계획 작업판'
+   PICTURE 지도 자체(법정리 경계·용도지역·도로·건물 3D), 사업 핀과 권역
+   COLOUR 바다 청록 + 현무암 회색 땅, 7개 프로젝트 색은 핀·권역에만
+   TYPE   IBM Plex Sans KR 4단계 / LAYOUT 좌측 패널 + 전면 지도, 600px 이하 세로 배치 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f4ef,#141816);--panel:light-dark(#ffffff,#1b201e);--ink:light-dark(#1d2320,#e8ece9);
+ --mute:light-dark(#5f6a65,#9aa6a0);--line:light-dark(#dfe2dc,#2e3532);--chip:light-dark(#eef0ea,#252b28);
+ --sea:light-dark(#bcd9dc,#0d2830);--land:light-dark(#ece7dc,#262a27);--land2:light-dark(#dcc9a2,#5a4d33);
+ --road:light-dark(#ffffff,#3c4440);--road2:light-dark(#f2d79a,#6d6142);--urban:light-dark(#e6b9a6,#6b4438);--accent:#0b7a75}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:400px minmax(0,1fr);height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.head{padding:18px 20px 12px}
+.head h1{font-size:22px;line-height:1.2;margin:0 0 4px;text-wrap:balance}
+.head p{margin:0;color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:6px;padding:0 20px 12px;flex-wrap:wrap}
+.tabs button,.ctl button,.back{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,.item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-y:auto;flex:1;padding:0 12px 16px;border-top:1px solid var(--line)}
+.grp{margin:14px 8px 4px;display:flex;align-items:center;gap:8px}
+.grp h2{font-size:15px;margin:0;line-height:1.3;flex:1}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;background:var(--c)}
+.tog{font-size:12px;color:var(--mute);background:none;border:0;cursor:pointer;padding:6px}
+.item{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-radius:8px;padding:8px;color:var(--ink);cursor:pointer}
+.item:hover{background:var(--chip)}
+.item b{font-weight:500}.item small{display:block;color:var(--mute);font-size:13px}
+.id{display:inline-block;min-width:34px;font-size:12px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--mute);margin-left:4px;white-space:nowrap}
+.tag.warn{background:light-dark(#fff1c2,#4a3d12);color:light-dark(#6b5200,#f5d76e)}
+#detail{display:none}
+#detail.on{display:block}
+.back{margin:14px 8px 6px;padding:6px 12px;min-height:36px}
+.card{padding:4px 8px 8px}
+.card h2{font-size:20px;line-height:1.25;margin:6px 0 2px}
+.card .pj{font-size:13px;color:var(--c);font-weight:700}
+.card h3{font-size:13px;color:var(--mute);font-weight:500;margin:14px 0 3px}
+.card p,.card ul{margin:0;font-size:14.5px}
+.card ul{padding-left:18px}
+.note{font-size:13px;background:var(--chip);border-radius:8px;padding:8px 10px;margin-top:12px;color:var(--mute)}
+.foot{border-top:1px solid var(--line);padding:10px 20px;font-size:12px;color:var(--mute)}
+.foot summary{cursor:pointer;min-height:28px}
+.foot ul{padding-left:16px;margin:6px 0}
+main{position:relative}
+#map{position:absolute;inset:0;background:var(--sea)}
+.ctl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.ctl button{background:var(--panel);box-shadow:0 1px 4px #0002;font-size:13px;padding:6px 12px;min-height:36px}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.legend{position:absolute;left:12px;bottom:12px;background:var(--panel);border-radius:10px;padding:10px 12px;font-size:12px;box-shadow:0 1px 4px #0002;max-width:260px}
+.legend div{display:flex;align-items:center;gap:6px;margin:2px 0}
+.legend i{width:12px;height:12px;border-radius:2px;flex:none}
+.ramp{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--land),var(--land2));flex:1}
+.pin{border:2px solid var(--panel);background:var(--ink);border-radius:999px;padding:3px 6px;display:flex;gap:2px;align-items:center;cursor:pointer;box-shadow:0 2px 6px #0004}
+.pin i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pin span{display:none;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;white-space:nowrap;font-size:12px;background:var(--panel);color:var(--ink);padding:1px 6px;border-radius:4px;box-shadow:0 1px 3px #0003;pointer-events:none}
+.pin.dim{opacity:.25}.pin.hot{outline:3px solid var(--c,#0b7a75);outline-offset:2px;z-index:5}
+.labels .pin span,.pin.hot span,.pin:hover span,.pin:focus-visible span{display:block}
+.vil{font:500 12px/1 "IBM Plex Sans KR",sans-serif;background:var(--panel);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:5px 7px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 5px #0003}
+.vil.tent{border-style:dashed}.vil.hot{background:var(--accent);color:#fff;border-color:var(--accent)}.vil.dim{opacity:.35}
+.lilab{font-size:12px;color:var(--mute);font-weight:500;pointer-events:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land)}
+.maplibregl-map{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}.maplibregl-canvas{position:absolute;left:0;top:0}
+.maplibregl-canvas-container.maplibregl-interactive{cursor:grab}.maplibregl-canvas-container.maplibregl-interactive:active{cursor:grabbing}
+.maplibregl-marker{position:absolute;top:0;left:0;will-change:transform}.maplibregl-canvas:focus{outline:none}
+.attr{position:absolute;right:12px;bottom:12px;font-size:11px;color:var(--mute);background:var(--panel);padding:2px 8px;border-radius:6px;opacity:.9}
+@media(max-width:700px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:58vh auto;height:auto}
+ main{order:-1;height:58vh}aside{border-right:0}.scroll{overflow:visible}.legend{display:none}.head h1{font-size:19px}}
+
+.vision{font-size:13px;margin:6px 0 0;color:var(--ink);font-weight:500}
+.goal{margin:16px 8px 2px;font-size:12px;color:var(--mute);font-weight:700}
+.strat{margin:2px 8px 0;font-size:12px;color:var(--mute)}
+.yr{display:inline-flex;gap:2px;margin-left:4px;vertical-align:middle}
+.yr i{font-style:normal;font-size:11px;padding:0 5px;border-radius:4px;background:var(--chip);color:var(--mute)}
+.yr i.on{background:var(--ink);color:var(--panel)}
+.card .lv2{list-style:circle;margin-left:14px;font-size:14px;color:var(--mute)}
+.card h4{font-size:14px;margin:8px 0 2px}
+.card details{border-top:1px solid var(--line);margin-top:14px;padding-top:8px}
+.card summary{cursor:pointer;font-weight:500;min-height:32px}
+.card table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.card th,.card td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+.card th{color:var(--mute);font-weight:500}
+.card .kv td:first-child{color:var(--mute);width:6.5em;white-space:nowrap}
+.zlab{font:700 13px/1 "IBM Plex Sans KR",sans-serif;color:#fff;padding:5px 9px;border-radius:999px;pointer-events:none;box-shadow:0 1px 4px #0004;white-space:nowrap}
+.pos{color:light-dark(#2f7d32,#8fd18f)}.neg{color:light-dark(#b23a2a,#f0a090)}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="head">
+  <h1>한림읍 3D 사업지도</h1>
+  <p>한림읍 종합발전계획(2027~2036) 미래비전·핵심과제를 지도에서 탐색 — 작업용 가안</p>
+  <p class="vision" id="vision"></p>
+ </div>
+ <div class="tabs" role="tablist">
+  <button role="tab" id="t-proj" aria-selected="true">전략프로젝트</button>
+  <button role="tab" id="t-com" aria-selected="false">읍 공통과제</button>
+  <button role="tab" id="t-zone" aria-selected="false">권역·마을</button>
+ </div>
+ <div class="scroll" id="scroller">
+  <div id="list"></div>
+  <div id="detail"><button class="back" id="back">← 목록</button><div id="card"></div></div>
+ </div>
+ <details class="foot">
+  <summary>자료와 표시 기준</summary>
+  <ul>
+   <li>과제 정보: 「07. 보고서 원고」의 「26-1201 4장 미래비전 및 발전전략」(비전·목표·권역)·「26-1201 5장-1 전략프로젝트」(프로젝트 7·세부사업 33, ①~⑤)와 「종합_261201.xlsx」(읍 공통과제 10·마을별 특화과제 21). 명칭은 가칭, 비전·목표는 가안이며 공식 제안 아님. 연구진 검토의견은 넣지 않음.</li>
+   <li>권역: 구성안의 5개 권역을 법정리 경계로 표시(한림1·2·3리·강구리=한림리, 비양리=비양도).</li>
+   <li>경계·용도지역: 브이월드 법정리 경계(LT_C_ADRI)·도시지역(LT_C_UQ111). 원도심 권역은 읍 중심지에 연접한 상업·주거계 용도지역.</li>
+   <li>건물: 브이월드 GIS건물통합정보 16,770동 — 높이 정보가 없는 약 66%는 층수×3.3m 또는 3.5m로 추정. 도로: 도로명주소 도로구간.</li>
+   <li>점 위치: 도로명주소 건물명, GIS건물통합정보 건물명, 도시재생 생활SOC POI(2026)에서 확인된 시설만 사용. 리 기준점은 각 리 경로당. 부지가 확정되지 않은 사업은 리·권역으로 표시.</li>
+   <li>지형(DEM)은 이번 버전에 넣지 않음.</li>
+  </ul>
+ </details>
+</aside>
+<main>
+ <div id="map" aria-label="한림읍 지도"></div>
+ <div class="ctl">
+  <button id="b3d" aria-pressed="true">3D 기울기</button>
+  <button id="bbld" aria-pressed="true">건물</button>
+  <button id="bbarn" aria-pressed="false">축사 강조</button>
+  <button id="bhome">처음 화면</button>
+  <button id="bzi" aria-label="확대">＋</button>
+  <button id="bzo" aria-label="축소">－</button>
+  <button id="bnorth" aria-label="북쪽 정렬">북쪽 ↑</button>
+ </div>
+ <div class="legend" id="legend"></div>
+ <div class="attr">경계·도로·건물: 브이월드 · POI: 도시재생종합정보체계</div>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const link=s=>esc(s).replace(/(https?:\/\/[^\s,)」]+)/g,'<a href="$1" target="_blank" rel="noopener">링크</a>');
+const ul=a=>a&&a.length?'<ul>'+a.map(x=>`<li>${link(x)}</li>`).join('')+'</ul>':'<p>—</p>';
+const lines=s=>ul(String(s||'').split('\n').map(x=>x.replace(/^[-·]\s*/,'').trim()).filter(Boolean));
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const EUP=[[126.213,33.322],[126.376,33.447]];
+const SRC={V:'브이월드 도로명주소 건물',G:'GIS건물통합정보 건물명',C:'도시재생 생활SOC POI(2026)'};
+const COL={1:'#e4572e',2:'#5b4bdb',3:'#c9a227',4:'#1b8fd1',5:'#d6336c',6:'#2f9e44',7:'#f08c00'};
+const yr=w=>`<span class="yr" title="추진연도">${['단기','중기','장기'].map((k,i)=>`<i class="${w&&w[i]?'on':''}">${k}</i>`).join('')}</span>`;
+const hid=s=>s.replace(/\./g,'-');
+let D,LI,CORE,ZN,mode='proj',hidden=new Set(),pins={},vils={},zlabs=[],is3d=true;
+const map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#bcd9dc'}}]},
+ bounds:EUP,fitBoundsOptions:{padding:30},pitch:40,maxBounds:[[126.1,33.27],[126.47,33.5]],attributionControl:false,maxPitch:70});
+
+const bboxOf=(geoms,pts)=>{let b=[180,90,-180,-90];const add=c=>{b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[0]);b[3]=Math.max(b[3],c[1])};
+ const walk=c=>typeof c[0]==='number'?add(c):c.forEach(walk);geoms.forEach(g=>walk(g.coordinates));pts.forEach(p=>add([p.x,p.y]));return b};
+const liF=id=>LI.features.find(f=>f.properties.id===id);
+const zoneFeats=zs=>zs.flatMap(z=>z==='읍전체'?LI.features:z==='원도심'?CORE.features:[liF(z)].filter(Boolean));
+const proj=n=>D.projects.find(p=>p.no===n),sub=id=>D.subs.find(s=>s.id===id),vil=li=>D.villages.find(v=>v.li===li);
+function fly(geoms,pts){if(!geoms.length&&!pts.length)return;const b=bboxOf(geoms,pts);
+ const pad=innerWidth<700?40:{top:70,bottom:60,left:60,right:140};
+ if(b[2]-b[0]<0.004&&b[3]-b[1]<0.004)map.flyTo({center:[(b[0]+b[2])/2,(b[1]+b[3])/2],zoom:15.2,pitch:is3d?58:0,duration:900});
+ else map.fitBounds(b,{padding:pad,pitch:is3d?50:0,maxZoom:15,duration:900})}
+function setSel(feats,color){map.getSource('sel').setData({type:'FeatureCollection',features:feats.map(f=>({type:'Feature',properties:{},geometry:f.geometry}))});
+ map.setPaintProperty('sel-fill','fill-color',color);map.setPaintProperty('sel-line','line-color',color)}
+function theme(){if(!map.getLayer('li-fill'))return;
+ map.setPaintProperty('bg','background-color',css('--sea'));
+ map.setPaintProperty('li-fill','fill-color',['interpolate',['linear'],['get','n'],0,css('--land'),20,css('--land2')]);
+ map.setPaintProperty('li-line','line-color',css('--mute'));map.setPaintProperty('urban','fill-color',css('--urban'));
+ map.setPaintProperty('road','line-color',['case',['==',['get','m'],1],css('--road2'),css('--road')]);map.setPaintProperty('core-line','line-color',css('--ink'))}
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+const BC={주거:'#b8b0a2',근생:'#d39b5a',축사:'#9a6a4f',창고:'#9aa39d',공장:'#7c868a',교육:'#5f86c4',복지:'#7aa37a',숙박:'#b98fc0',문화:'#c9a227',기타:'#c3bdb2'};
+const barnOn=()=>$('#bbarn').getAttribute('aria-pressed')==='true';
+const bldColor=barn=>['match',['get','u'],...Object.entries(BC).flatMap(([k,v])=>[k,k==='축사'&&barn?'#d6402b':v]),'#c3bdb2'];
+
+function legend(){const l=$('#legend');let h='';
+ if(mode==='proj')h=`<div><b>전략프로젝트</b></div>`+D.projects.map(p=>`<div><i style="background:${COL[p.no]}"></i>${p.no}. ${esc(p.name.split('—')[0].trim())}</div>`).join('')+`<div style="margin-top:6px">리 색: 연계 세부사업 수</div><div><small>적음</small><span class="ramp"></span><small>많음</small></div>`;
+ else h=`<div><b>권역</b></div>`+D.zones.map(z=>`<div><i style="background:${z.color}"></i>${esc(z.name)}</div>`).join('')+`<div><small>마을 표지 = 리 경로당 위치, 점선 = 잠정</small></div>`;
+ l.innerHTML=h+`<div style="margin-top:6px"><b>건물 용도</b></div>`+['주거','근생','축사','창고','교육'].map(k=>`<div><i style="background:${k==='축사'&&barnOn()?'#d6402b':BC[k]}"></i>${k}</div>`).join('')}
+
+/* ---------- 목록 ---------- */
+function renderList(){const L=$('#list');$('#detail').classList.remove('on');L.style.display='';
+ if(mode==='proj')L.innerHTML=[...D.projects].sort((a,b)=>a.no-b.no).map(p=>`<div class="grp" style="--c:${COL[p.no]};margin-top:18px"><span class="sw"></span><h2><button class="item" style="padding:0" data-p="${p.no}">[프로젝트 ${p.no}] ${esc(p.name.split('—')[0].trim())}</button></h2><button class="tog" data-t="${p.no}">${hidden.has(p.no)?'보이기':'숨기기'}</button></div><div class="strat">목표 ${p.goal} ▸ 전략 ${p.strategy} ${esc(p.strategy_name)}</div>`+
+  D.subs.filter(s=>s.pno===p.no).map(s=>`<button class="item" style="--c:${COL[p.no]}" data-s="${s.id}"><span class="id">${s.id}</span><b>${esc(s.name)}</b><small>${esc(s.target)}${yr(s.when)}</small></button>`).join('')).join('');
+ else if(mode==='zone')L.innerHTML=D.zones.map((z,i)=>`<div class="grp" style="--c:${z.color}"><span class="sw"></span><h2><button class="item" style="padding:0" data-z="${i}">${esc(z.name)}</button></h2></div><div class="strat" style="margin-bottom:4px">${esc(z.dir)}</div>`+
+  D.villages.filter(v=>v.zone===z.name).map(v=>`<button class="item" data-v="${esc(v.li)}"><b>${esc(v.li)}</b>${v.tent?'<span class="tag warn">잠정</span>':''}<small>[마을 ${v.id}] ${esc(v.name)}</small></button>`).join('')).join('');
+ else L.innerHTML=D.goals.map(g=>`<div class="goal">목표 ${g.no}. ${esc(g.name)}</div>`+D.common.filter(c=>c.id[0]==g.no).map(c=>`<button class="item" data-c="${c.id}"><span class="id" style="--c:var(--accent)">${c.id}</span><b>${esc(c.name)}</b><small>${esc(c.target)}${yr(c.when)}</small></button>`).join('')).join('');
+ refreshMarkers()}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){const n=+b.dataset.t;hidden.has(n)?hidden.delete(n):hidden.add(n);renderList();return}nav(b)});
+$('#card').addEventListener('click',e=>{const b=e.target.closest('button');if(b)nav(b)});
+function nav(b){const d=b.dataset;if(d.s)go('sub-'+d.s);if(d.p)go('proj-'+d.p);if(d.z)go('zone-'+d.z);if(d.v)go('vil-'+D.villages.findIndex(v=>v.li===d.v));if(d.c)go('com-'+hid(d.c))}
+$('#back').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);clearSel();renderList()});
+function go(h){location.hash==='#'+h?route():location.hash=h}
+
+/* ---------- 상세 ---------- */
+function show(html){$('#list').style.display='none';$('#detail').classList.add('on');$('#card').innerHTML=html;$('#scroller').scrollTop=0}
+function clearSel(){setSel([],'#000');[...Object.values(pins),...Object.values(vils)].forEach(m=>m.getElement().classList.remove('hot','dim'))}
+const bodyHTML=b=>{let h='',open=false;for(const x of b){if(x.tbl){if(open){h+='</ul>';open=false}h+=tblHTML(x.tbl);continue}const l=x.l,s=x.s;if(l===1){if(open)h+='</ul>';h+=`<h4>${esc(s)}</h4><ul>`;open=true}else{if(!open){h+='<ul>';open=true}h+=`<li>${link(s)}</li>`}}return h+(open?'</ul>':'')};
+const tblHTML=r=>`<table><thead><tr>${r[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x=>`<tr>${x.map(c=>`<td>${link(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const secHTML=(a,head)=>a.map(x=>x.tbl?tblHTML(x.tbl):x.l===2?`<ul class="lv2"><li>${link(x.s)}</li></ul>`:head?`<h4>${link(x.s)}</h4>`:`<p>${link(x.s)}</p>`).join('')||'<p>—</p>';
+const subBtn=s=>`<button class="item" style="--c:${COL[s.pno]}" data-s="${s.id}"><span class="id">${s.id}</span>${esc(s.name)}</button>`;
+function subHTML(s){const p=proj(s.pno),pts=s.pts.map(k=>D.points[k]);
+ return `<div class="card" style="--c:${COL[p.no]}"><div class="pj">[프로젝트 ${p.no}] ${esc(p.name)}</div><div class="strat" style="margin:2px 0 0">목표 ${p.goal} ▸ 전략 ${p.strategy} ${esc(p.strategy_name)}</div>
+ <h2>${s.id} ${esc(s.name)}</h2>${yr(s.when)}
+ <h3>사업대상</h3><p>${esc(s.target)}</p><h3>담당부서</h3><p>${esc(s.dept)}</p>
+ <h3>지도 표시</h3><p>${[...pts.map(q=>`● ${esc(q.label)}`),...s.zones.map(z=>`▭ ${esc(z==='읍전체'?'한림읍 전체':z==='원도심'?'원도심 권역':z)}`)].join(' · ')||'—'}</p>${s.note?`<div class="note">${esc(s.note)}</div>`:''}
+ <details open><summary>① 추진 배경 및 목적</summary>${secHTML(s.bg)}</details>
+ <details open><summary>② 주요 내용</summary>${bodyHTML(s.body)}<h4>사업 개요</h4><table class="kv">${s.ov.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${link(v)}</td></tr>`).join('')}</table></details>
+ ${s.extra.length?`<details><summary>재원 방식 검토</summary>${secHTML(s.extra)}</details>`:''}
+ <details><summary>${s.extra.length?'④':'③'} 국내·외 사례</summary>${secHTML(s.cases,true)}</details>
+ <details><summary>${s.extra.length?'⑤':'④'} 연계 가능 사업 및 재원</summary>${secHTML(s.funds)}</details>
+ <details><summary>${s.extra.length?'⑥':'⑤'} 기대효과</summary>${secHTML(s.effect)}</details></div>`}
+function hot(keys){Object.entries(pins).forEach(([k,m])=>{m.getElement().classList.toggle('hot',keys.has(k));m.getElement().classList.toggle('dim',!keys.has(k))})}
+function showSub(id){const s=sub(id);if(!s)return;mode!=='proj'&&setMode('proj',true);show(subHTML(s));
+ const zf=zoneFeats(s.zones);setSel(zf,COL[s.pno]);hot(new Set(s.pts));fly(zf.map(f=>f.geometry),s.pts.map(k=>D.points[k]))}
+function showProj(n){const p=proj(n);if(!p)return;mode!=='proj'&&setMode('proj',true);const ss=D.subs.filter(s=>s.pno===n);
+ show(`<div class="card" style="--c:${COL[n]}"><div class="pj">목표 ${p.goal} ▸ 전략 ${p.strategy} ${esc(p.strategy_name)}</div><h2>[프로젝트 ${n}] ${esc(p.name)}</h2>
+ <h3>사업목표</h3><p>${esc(p.aim)}</p><h3>세부사업 ${ss.length}개</h3>${ss.map(subBtn).join('')}
+ <h3>사업대상</h3><p>${esc(p.target)}</p><h3>담당부서</h3>${lines(p.dept)}<h3>근거법령</h3><p>${esc(p.law)}</p>
+ <details open><summary>추진 배경 및 목적</summary>${secHTML(p.bg)}</details>
+ <details><summary>상위계획·공약 연계</summary>${secHTML(p.upper)}</details>
+ <details><summary>추진체계와 유의사항</summary>${secHTML(p.system)}</details>
+ <details><summary>기대효과</summary>${secHTML(p.effect)}</details></div>`);
+ const zf=zoneFeats([...new Set(ss.flatMap(s=>s.zones))]),keys=new Set(ss.flatMap(s=>s.pts));setSel(zf,COL[n]);hot(keys);fly(zf.map(f=>f.geometry),[...keys].map(k=>D.points[k]))}
+function zoneMode(){mode==='proj'&&setMode('zone',true)}
+function showZone(i){const z=D.zones[i];if(!z)return;zoneMode();const f=ZN.features.find(f=>f.properties.id===z.name);setSel([f],z.color);
+ const vs=D.villages.filter(v=>v.zone===z.name);Object.entries(vils).forEach(([k,m])=>{const on=vs.some(v=>v.li===k);m.getElement().classList.toggle('hot',false);m.getElement().classList.toggle('dim',!on)});
+ show(`<div class="card" style="--c:${z.color}"><div class="pj">권역 · ${esc(z.li)}</div><h2>${esc(z.name)}</h2><p><b>${esc(z.dir)}</b></p>${ul(z.body)}
+ <h3>권역 이슈</h3>${ul(z.issues)}<h3>마을별 특화과제</h3>${vs.map(v=>`<button class="item" data-v="${esc(v.li)}"><b>${esc(v.li)}</b>${v.tent?'<span class="tag warn">잠정</span>':''}<small>${esc(v.name)}</small></button>`).join('')}
+ <h3>권역에 걸친 전략 세부사업 ${z.subs.length}건</h3>${z.subs.map(id=>subBtn(sub(id))).join('')}<div class="note">읍 전체 대상 사업(1-4, 6-2)과 원도심 권역 사업 포함</div></div>`);
+ fly([f.geometry],[])}
+function showVil(i){const v=D.villages[i];if(!v)return;zoneMode();const z=D.zones.find(z=>z.name===v.zone);setSel([liF(v.legal)],z?z.color:'#0b7a75');
+ Object.entries(vils).forEach(([k,m])=>{m.getElement().classList.toggle('hot',k===v.li);m.getElement().classList.remove('dim')});
+ const rel=(D.links[v.legal]||[]).map(sub);
+ show(`<div class="card" style="--c:${z?z.color:'var(--accent)'}"><div class="pj">${esc(v.zone)} · [마을 ${v.id}] · 목표 ${v.id.split('.')[0]}</div><h2>${esc(v.li)}</h2><span class="tag ${v.tent?'warn':''}">${esc(v.conf)}</span>
+ <h3>지역 이슈</h3><ul>${v.neg.map(x=>`<li class="neg">⊝ ${esc(x)}</li>`).join('')}${v.pos.map(x=>`<li class="pos">⊕ ${esc(x)}</li>`).join('')}</ul>
+ <h3>추진전략</h3><p><b>${esc(v.shead)}</b></p>${ul(v.sitems)}
+ <h3>특화과제</h3><p><b>${esc(v.name)}</b> ${yr(v.when)}</p><h3>배경</h3>${ul(v.why)}<h3>사업목표</h3><p>${esc(v.aim)}</p><h3>주요내용</h3>${ul(v.items)}${v.link?`<h3>연계 과제</h3><p>${esc(v.link)}</p>`:''}
+ <h3>사업대상</h3><p>${esc(v.target)}</p><h3>담당부서</h3><p>${esc(v.dept)}</p>${v.law?`<h3>근거법령</h3><p>${esc(v.law)}</p>`:''}
+ <h3>이 리(법정리 ${esc(v.legal)})에 걸친 전략 세부사업 ${rel.length}건</h3>${rel.map(subBtn).join('')}</div>`);
+ map.flyTo({center:[v.x,v.y],zoom:14.6,pitch:is3d?55:0,duration:900})}
+function showCom(id){const c=D.common.find(c=>hid(c.id)===id);if(!c)return;mode!=='com'&&setMode('com',true);
+ const set=new Set(c.vil);Object.entries(vils).forEach(([k,m])=>{m.getElement().classList.toggle('hot',set.has(k));m.getElement().classList.toggle('dim',!set.has(k)&&!c.all)});
+ const lf=[...new Set(c.vil.map(n=>vil(n)?.legal).filter(Boolean))].map(liF).filter(Boolean);setSel(lf,'#0b7a75');
+ const g=D.goals[+c.id[0]-1],st=g.strategies.find(s=>s.no===c.strategy);
+ show(`<div class="card" style="--c:var(--accent)"><div class="pj">[공통 ${c.id}] 목표 ${g.no} ▸ 전략 ${c.strategy} ${esc(st?st.name:'')}</div><h2>${esc(c.name)}</h2>${yr(c.when)}
+ <h3>사업목표</h3><p>${esc(c.aim)}</p><h3>주요내용</h3>${ul(c.items)}<h3>사업대상</h3><p>${esc(c.target)}</p>${c.all?'<div class="note">전 리 확산 대상 — 지도에는 주민 근거가 나온 리를 강조</div>':''}
+ <h3>배경(주민 근거)</h3>${ul(c.why)}<h3>담당부서</h3><p>${esc(c.dept)}</p>${c.law?`<h3>근거법령</h3><p>${esc(c.law)}</p>`:''}<details><summary>연계 가능 재원·제도</summary>${ul(c.fund)}</details><details><summary>벤치마킹 사례</summary>${ul(c.bench)}</details></div>`);
+ fly(lf.map(f=>f.geometry),[])}
+function showLi(id){const rel=(D.links[id]||[]).map(sub),vs=D.villages.filter(v=>v.legal===id),z=D.zones.find(z=>z.legal.includes(id));
+ setSel([liF(id)],'#0b7a75');
+ show(`<div class="card"><div class="pj" style="color:var(--mute)">법정리 · ${esc(z?z.name:'')}</div><h2>${esc(id)}</h2>
+ <h3>마을별 특화과제</h3>${vs.map(v=>`<button class="item" data-v="${esc(v.li)}"><b>${esc(v.li)}</b><small>${esc(v.name)}</small></button>`).join('')||'<p>—</p>'}
+ <h3>연계 전략 세부사업 ${rel.length}건</h3>${rel.map(subBtn).join('')}<div class="note">읍 전체 대상 사업(1-4, 6-2)과 원도심 권역 사업 포함</div></div>`)}
+
+function route(){const m=location.hash.slice(1).match(/^(sub|proj|zone|vil|com|li)-(.+)$/);clearSel();if(!m){renderList();return}
+ ({sub:()=>showSub(m[2]),proj:()=>showProj(+m[2]),zone:()=>showZone(+m[2]),vil:()=>showVil(+m[2]),com:()=>showCom(m[2]),li:()=>showLi(LI.features[+m[2]]?.properties.id)})[m[1]]()}
+addEventListener('hashchange',route);
+function setMode(m,keep){mode=m;['proj','zone','com'].forEach(k=>$('#t-'+k).setAttribute('aria-selected',String(k===m)));legend();
+ if(!keep){history.replaceState(null,'',location.pathname+location.search);clearSel();renderList()}else{$('#list').style.display='none';refreshMarkers()}}
+$('#t-proj').onclick=()=>setMode('proj');$('#t-zone').onclick=()=>setMode('zone');$('#t-com').onclick=()=>setMode('com');
+
+/* ---------- 마커 ---------- */
+function buildMarkers(){const by={};D.subs.forEach(s=>s.pts.forEach(k=>(by[k]=by[k]||[]).push(s)));
+ Object.entries(by).forEach(([k,ss])=>{const q=D.points[k],el=document.createElement('button');el.className='pin';
+  el.innerHTML=[...new Set(ss.map(s=>s.pno))].map(n=>`<i style="--c:${COL[n]}"></i>`).join('')+`<span>${esc(q.label)}</span>`;
+  el.addEventListener('click',e=>{e.stopPropagation();ss.length===1?go('sub-'+ss[0].id):showPoint(k,ss)});
+  pins[k]=new maplibregl.Marker({element:el,anchor:'left'}).setLngLat([q.x,q.y]);pins[k].ss=ss;el.dataset.k=k;el.setAttribute('aria-label',q.label)});
+ D.villages.forEach((v,i)=>{const el=document.createElement('button');el.className='vil'+(v.tent?' tent':'');el.textContent=v.li.replace(/리$/,'');
+  el.addEventListener('click',e=>{e.stopPropagation();go('vil-'+i)});vils[v.li]=new maplibregl.Marker({element:el}).setLngLat([v.x,v.y]);el.setAttribute('aria-label',v.li+' 특화과제')});
+ LI.features.forEach(f=>{const el=document.createElement('div');el.className='lilab';el.textContent=f.properties.name;new maplibregl.Marker({element:el}).setLngLat([f.properties.lx,f.properties.ly]).addTo(map)});
+ ZN.features.forEach(f=>{const el=document.createElement('div');el.className='zlab';el.style.background=f.properties.color;el.textContent=f.properties.id;zlabs.push(new maplibregl.Marker({element:el,offset:[0,-28]}).setLngLat([f.properties.lx,f.properties.ly]))})}
+function showPoint(k,ss){const q=D.points[k];setMode('proj',true);hot(new Set([k]));
+ show(`<div class="card"><div class="pj" style="color:var(--mute)">위치 · ${esc(SRC[q.src])}</div><h2>${esc(q.label)}</h2><h3>이 지점에 걸린 세부사업 ${ss.length}건</h3>${ss.map(subBtn).join('')}</div>`);
+ map.flyTo({center:[q.x,q.y],zoom:15,pitch:is3d?58:0,duration:900})}
+function refreshMarkers(){Object.values(pins).forEach(m=>{mode==='proj'&&m.ss.some(s=>!hidden.has(s.pno))?m.addTo(map):m.remove()});
+ Object.values(vils).forEach(m=>mode==='proj'?m.remove():m.addTo(map));zlabs.forEach(m=>mode==='zone'?m.addTo(map):m.remove());
+ if(map.getLayer('zone-fill')){map.setLayoutProperty('zone-fill','visibility',mode==='zone'?'visible':'none');map.setLayoutProperty('zone-line','visibility',mode==='proj'?'none':'visible')}}
+
+/* ---------- 지도 ---------- */
+map.on('load',async()=>{
+ const J=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+ const [plan,li,eup,urban,core,roads,zn]=await Promise.all(['plan','li','eup','urban','core','roads','zones'].map(n=>J(`data/${n}.json`)));
+ D=plan;LI=li;CORE=core;ZN=zn;$('#vision').textContent='비전(가안) '+D.vision;LI.features.forEach(f=>f.properties.n=(D.links[f.properties.id]||[]).length);
+ for(const [k,d] of Object.entries({li:LI,urban,core,roads,eup,zones:ZN,sel:{type:'FeatureCollection',features:[]}}))map.addSource(k,{type:'geojson',data:d});
+ map.addLayer({id:'li-fill',type:'fill',source:'li',paint:{'fill-color':'#ece7dc','fill-opacity':.95}});
+ map.addLayer({id:'zone-fill',type:'fill',source:'zones',layout:{visibility:'none'},paint:{'fill-color':['get','color'],'fill-opacity':.22}});
+ map.addLayer({id:'urban',type:'fill',source:'urban',paint:{'fill-color':'#e6b9a6','fill-opacity':['match',['get','u'],['일반상업지역','준주거지역','제1종일반주거지역','제2종일반주거지역'],.55,.18]}});
+ map.addLayer({id:'road',type:'line',source:'roads',paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],11,['case',['==',['get','m'],1],1.4,.3],16,['case',['==',['get','m'],1],7,3]]}});
+ map.addLayer({id:'li-line',type:'line',source:'li',paint:{'line-color':'#5f6a65','line-width':1,'line-dasharray':[3,2]}});
+ map.addLayer({id:'zone-line',type:'line',source:'zones',layout:{visibility:'none'},paint:{'line-color':['get','color'],'line-width':2.5}});
+ map.addLayer({id:'eup-line',type:'line',source:'eup',paint:{'line-color':'#1d2320','line-width':2.2}});
+ map.addLayer({id:'core-line',type:'line',source:'core',paint:{'line-color':'#1d2320','line-width':1.5,'line-dasharray':[1,1.5]}});
+ map.addLayer({id:'sel-fill',type:'fill',source:'sel',paint:{'fill-color':'#000','fill-opacity':.28}});
+ map.addLayer({id:'sel-line',type:'line',source:'sel',paint:{'line-color':'#000','line-width':3}});
+ theme();buildMarkers();legend();renderList();route();
+ J('data/bldg.json').then(b=>{map.addSource('bldg',{type:'geojson',data:b});
+  map.addLayer({id:'bldg',type:'fill-extrusion',source:'bldg',minzoom:11,paint:{'fill-extrusion-color':bldColor(barnOn()),'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.92}},'sel-fill');window.__ready=true}).catch(()=>{window.__ready=true});
+ map.on('click','li-fill',e=>{const f=e.features[0];if(!f)return;
+  if(mode==='zone'){const i=D.zones.findIndex(z=>z.legal.includes(f.properties.id));if(i>=0){go('zone-'+i);return}}
+  go('li-'+LI.features.findIndex(x=>x.properties.id===f.properties.id))});
+ map.on('mouseenter','li-fill',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','li-fill',()=>map.getCanvas().style.cursor='')});
+
+$('#b3d').onclick=e=>{is3d=!is3d;e.currentTarget.setAttribute('aria-pressed',String(is3d));map.easeTo({pitch:is3d?55:0,bearing:is3d?map.getBearing():0,duration:600})};
+$('#bbld').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));map.getLayer('bldg')&&map.setLayoutProperty('bldg','visibility',on?'visible':'none')};
+$('#bbarn').onclick=e=>{const on=!barnOn();e.currentTarget.setAttribute('aria-pressed',String(on));map.getLayer('bldg')&&map.setPaintProperty('bldg','fill-extrusion-color',bldColor(on));legend();
+ if(on&&map.getZoom()<11.8)map.easeTo({center:[126.305,33.37],zoom:12.6,duration:700})};
+$('#bzi').onclick=()=>map.zoomIn();$('#bzo').onclick=()=>map.zoomOut();$('#bnorth').onclick=()=>map.easeTo({bearing:0,duration:500});
+$('#bhome').onclick=()=>map.fitBounds(EUP,{padding:30,pitch:is3d?40:0,bearing:0,duration:900});
+map.on('zoomend',()=>$('#map').classList.toggle('labels',map.getZoom()>=13.3));
+}
+</script>
+</body>
+</html>
