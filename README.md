@@ -1,6 +1,6 @@
 # hallim
 
-한림읍 종합발전계획 공간분석 페이지 (GitHub Pages)
+한림읍 종합발전계획 관련 참고 자료 (GitHub Pages)
 
 주소: https://minju2407.github.io/hallim/
 
