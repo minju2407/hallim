@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한림읍 종합발전계획 사업</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  계획서의 비전체계도를 그대로 펼쳐 보는 안내판 — 담백하고 정확하게
+   IDEA   비전하우스(지붕·기둥·기초)가 곧 목차: 기둥의 프로젝트, 기초의 마을을 누르면 상세로
+   PICTURE 첫 화면 전체가 집 한 채 — 지붕(비전), 가치, 목표 기둥 3개(프로젝트 9), 기초(21개 리)
+   COLOUR 현무암 종이 바탕 + 바다 청록 강조, 9개 프로젝트 색은 3D 사업지도와 동일
+   TYPE   IBM Plex Sans KR 4단계 / LAYOUT 1120px 중앙, 600px 이하 기둥 세로 쌓기 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f4ef,#141816);--panel:light-dark(#ffffff,#1b201e);--ink:light-dark(#1d2320,#e8ece9);
+ --mute:light-dark(#5f6a65,#9aa6a0);--line:light-dark(#dfe2dc,#2e3532);--chip:light-dark(#eef0ea,#252b28);
+ --roof:light-dark(#0b4f4c,#0e3a38);--accent:#0b7a75;--warn:light-dark(#a1442a,#e39a7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:32px max(4vw,16px) 56px}
+h1,h2,h3{line-height:1.25;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:clamp(24px,3vw,32px)}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.top a{font-size:14px;text-decoration:none}
+/* 비전하우스 */
+.house{display:grid;gap:10px}
+.roof{background:var(--roof);color:#fff;clip-path:polygon(4% 100%,50% 0,96% 100%);padding:44px 18% 20px;text-align:center}
+.roof small{display:block;font-size:13px;opacity:.8;letter-spacing:.02em}
+.roof b{display:block;font-size:clamp(18px,2.4vw,26px);line-height:1.35;margin-top:4px;text-wrap:balance}
+.values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.values button{position:relative;background:var(--chip);border:1px solid transparent;border-radius:8px;padding:10px 12px;min-height:44px;text-align:center;cursor:pointer;transition:background .15s,color .15s}
+.values b{display:block;font-size:16px}.values span{font-size:13px;color:var(--mute)}
+.values button[aria-selected=true]{background:var(--roof);color:#fff}.values button[aria-selected=true] span{color:rgb(255 255 255/.8)}
+.values button[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--roof)}
+.pillars{display:block}.pillar .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pillar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pillar>header small{color:var(--accent);font-weight:700;font-size:13px}
+.pillar>header h2{font-size:17px;margin-top:2px}
+.pillar>header p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.ptile{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:10px 12px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.ptile:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgb(0 0 0/.08)}
+.ptile .st{font-size:12px;color:var(--mute)}
+.ptile b{display:block;font-size:16px;margin:2px 0 4px}
+.ptile .kw{font-size:13px;color:var(--mute);line-height:1.5}
+.base{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.base h2{font-size:17px}.base>p{margin:2px 0 10px;font-size:13px;color:var(--mute)}
+.vwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.mini{position:sticky;top:12px}.mini svg{width:100%;height:auto;display:block}
+.mini .lg{fill:var(--zc);fill-opacity:.16;stroke:var(--zc);stroke-opacity:.55;stroke-width:1}
+.mini .lt{font-size:13px;fill:var(--mute);text-anchor:middle;pointer-events:none}
+.mini .dot{cursor:pointer}.mini .dot circle{fill:var(--zc);stroke:var(--panel);stroke-width:2.5;transition:r .12s,opacity .15s}
+.mini .dot text{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px;opacity:0;pointer-events:none}
+.mini .dot:hover text,.mini .dot.hl text{opacity:1}.mini .dot:hover circle,.mini .dot.hl circle{r:10}
+.mini .dot.dim circle{opacity:.3}
+.mini small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.zlist{display:grid;gap:12px}
+.zone h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0}
+.zone h3 i{width:12px;height:12px;border-radius:3px;background:var(--zc);flex:none}
+.zone>p{margin:2px 0 4px 20px;font-size:13px;color:var(--mute)}
+.zone .vchip{padding-left:20px}
+.vchip.dim{opacity:.4}.vchip.hl{background:var(--chip)}
+.vchip{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:5px 6px;cursor:pointer}
+.vchip:hover{background:var(--chip)}
+.vchip b{font-size:14px;white-space:nowrap}.vchip span{font-size:13px;color:var(--mute)}
+.vchip i{font-style:normal;font-size:11px;color:var(--warn)}
+.basis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.basis div{border-top:3px solid var(--line);padding-top:6px;font-size:13px}.basis b{display:block;font-size:14px}
+.hint{font-size:13px;color:var(--mute);margin:14px 0 0}
+/* 상세 */
+#detail{display:none}
+.back{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;margin-bottom:16px}
+.dhead{border-left:6px solid var(--c);padding:4px 0 4px 16px;margin-bottom:18px}
+.dhead .pj{font-size:14px;color:var(--c);font-weight:700}
+.dhead h2{font-size:clamp(22px,2.8vw,30px);margin:4px 0}
+.dhead p{margin:0;color:var(--mute)}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);border-top:1px solid var(--line);margin:0 0 20px}
+.kv dt,.kv dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv dt{color:var(--mute);font-size:14px}.kv dd{white-space:pre-line}
+section.d{margin:0 0 22px}section.d>h3{font-size:18px;margin-bottom:8px}
+ul.b{margin:0;padding-left:1.2em}ul.b li{margin:3px 0}ul.b ul{padding-left:1.1em;color:var(--mute);font-size:15px}
+details.sub{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;margin:0 0 10px}
+details.sub>summary{cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+details.sub>summary::-webkit-details-marker{display:none}
+details.sub>summary b{font-size:16px}details.sub>summary .id{color:var(--c);font-weight:700}
+details.sub>summary small{color:var(--mute);font-size:13px;flex-basis:100%}
+details.sub[open]>summary{border-bottom:1px solid var(--line)}
+.sbody{padding:12px 16px 16px}.sbody h4{font-size:15px;margin:14px 0 6px}
+.yr{display:inline-flex;gap:3px}.yr i{font-style:normal;font-size:12px;padding:0 6px;border-radius:4px;background:var(--chip);color:var(--mute)}
+.yr i.on{background:var(--ink);color:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.maplink{display:inline-block;margin-top:10px;font-size:14px;font-weight:500;text-decoration:none}
+.neg{color:var(--warn)}.pos{color:#2f9e44}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+footer code{font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:820px){.mini{position:static}.pillar .tiles,.vwrap{grid-template-columns:minmax(0,1fr)}.roof{padding:40px 12% 18px}}
+@media(max-width:600px){.roof{clip-path:polygon(0 100%,0 42%,50% 0,100% 42%,100% 100%);padding:46px 8% 16px}.roof b{font-size:18px}.values,.basis{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{border-bottom:0;padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){.ptile,.values button,.mini .dot circle{transition:none}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top">
+  <div><h1 id="title">한림읍 종합발전계획</h1><p id="sub">비전·전략프로젝트·마을별 특화과제</p></div>
+  <a id="maptop" href="../hallim-3d-map/">3D 사업지도에서 보기 →</a>
+ </div>
+
+ <div id="home"><p class="hint">불러오는 중…</p></div>
+ <div id="detail"><button class="back" id="back">← 메인 페이지로</button><div id="card"></div></div>
+
+ <footer id="foot">작업용 가안이며 공식 계획안이 아닙니다. 문구는 <code>data/content.json</code>에서 수정합니다.</footer>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={1:'#e4572e',2:'#0b7285',3:'#d6336c',4:'#2f9e44',5:'#82c91e',6:'#f08c00',7:'#1b8fd1',8:'#c9a227',9:'#5b4bdb'};
+// GitHub(…github.io)에서는 같은 사이트의 3D 사업지도로, claude.ai 미리보기에서는 claude.ai의 3D 사업지도로 연결
+const MAP=/github\.io$/.test(location.hostname)||location.hostname==='localhost'?'../hallim-3d-map/':'https://claude.ai/artifact/D754VWFBYMUXWFxKemyZGV';
+let D=null,M=null,GOAL=1;
+
+const yr=w=>`<span class="yr" aria-label="추진연도">${['단기','중기','장기'].map((k,i)=>`<i class="${w&&w[i]?'on':''}">${k}</i>`).join('')}</span>`;
+// [{l,s}] → 2단 목록
+const nest=xs=>{if(!xs||!xs.length)return'';const g=[];
+ xs.forEach(x=>{if(x.l===2&&g.length)g[g.length-1].k.push(x.s);else g.push({s:x.s,k:[]})});
+ return `<ul class="b">${g.map(i=>`<li>${esc(i.s)}${i.k.length?`<ul>${i.k.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}</li>`).join('')}</ul>`};
+const flat=xs=>xs&&xs.length?`<ul class="b">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+const kv=rows=>`<dl class="kv">${rows.filter(r=>r[1]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+const refs=t=>[...new Set([...String(t||'').matchAll(/(\d)-(\d)/g)].map(m=>m[0]))];
+
+/* ---------- 대문: 비전하우스 ---------- */
+function home(){
+ const g=D.goals;
+ const tile=p=>`<button class="ptile" style="--c:${COL[p.no]}" data-p="${p.no}"><span class="st">프로젝트 ${p.no} · 전략 ${esc(p.strategy)}</span><b>${esc(p.name)}</b><span class="kw">${esc(p.keywords)}</span></button>`;
+ const pillar=x=>{const ps=D.projects.filter(p=>p.goal===x.no);
+  return `<div class="pillar" id="goal-panel" role="tabpanel"><header><small>목표 ${x.no}</small><h2>${esc(x.name)}</h2><p>${esc(x.desc)}</p></header><div class="tiles">${ps.map(tile).join('')}</div></div>`};
+ const ZC=Object.fromEntries(M.zones.map(z=>[z.name,z.color]));
+ const vbtn=v=>`<button class="vchip" data-v="${esc(v.id)}" data-vg="${v.goal}"><b>${esc(v.li)}</b><span>${esc(v.short||v.name)}</span>${v.tent?'<i>잠정</i>':''}</button>`;
+ const zlist=D.zones.map(z=>{const vs=D.villages.filter(v=>v.zone===z.name);
+  return `<div class="zone" style="--zc:${ZC[z.name]||'var(--accent)'}"><h3><i></i>${esc(z.name)} <small style="color:var(--mute);font-weight:400">${vs.length}개 리</small></h3><p>${esc(z.dir)}</p>${vs.map(vbtn).join('')}</div>`}).join('');
+ const vz=Object.fromEntries(D.villages.map(v=>[v.id,v]));
+ const mini=`<svg viewBox="${M.viewBox}" role="img" aria-label="한림읍 법정리와 마을별 특화과제 위치">
+  ${M.shapes.map(g=>`<path class="lg" style="--zc:${ZC[g.zone]||'#999'}" d="${g.d}"><title>${esc(g.id)}</title></path>`).join('')}
+  ${M.shapes.map(g=>`<text class="lt" x="${g.lx}" y="${g.ly}">${esc(g.id)}</text>`).join('')}
+  ${M.dots.map(d=>{const v=vz[d.id];if(!v)return'';return `<g class="dot" data-v="${esc(v.id)}" data-vg="${v.goal}" style="--zc:${ZC[v.zone]||'var(--accent)'}" tabindex="0" role="button" aria-label="${esc(v.li)} ${esc(v.short)}"><circle cx="${d.x}" cy="${d.y}" r="7"/><text x="${d.x+11}" y="${d.y+4}">${esc(v.li)}</text></g>`}).join('')}</svg>`;
+ $('#home').innerHTML=`<div class="house">
+  <div class="roof"><small>비전</small><b>“${esc(D.vision)}”</b></div>
+  <div class="values" role="tablist" aria-label="핵심 가치별 목표">${D.values.map((v,i)=>`<button role="tab" data-goal="${i+1}" aria-selected="false" aria-controls="goal-panel"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('')}</div>
+  <div class="pillars" id="pillars"></div>
+  <div class="base"><h2>마을별 특화과제 (${D.villages.length}개 리)</h2><p>이장 면담·권역 원탁회의를 바탕으로 리당 1개 과제 · 지도의 점이나 오른쪽 목록을 누르면 상세가 열립니다</p>
+   <div class="vwrap"><div class="mini">${mini}<small>${esc(M.source)}</small></div><div class="zlist">${zlist}</div></div></div>
+  <div class="basis">${D.basis.map(([k,v])=>`<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
+ </div><p class="hint">핵심 가치에 마우스를 올리거나 누르면 해당 목표가 나오고, 프로젝트나 마을을 누르면 상세 내용이 열립니다.</p>`;
+ const pick=n=>{if(n===cur)return;cur=n;$('#pillars').innerHTML=pillar(g[n-1]);
+  document.querySelectorAll('.values [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.goal===n)));
+  document.querySelectorAll('[data-vg]').forEach(d=>d.classList.toggle('dim',+d.dataset.vg!==n))};
+ let cur=0;pick(GOAL);
+ const hl=(id,on)=>document.querySelectorAll(`[data-v="${id}"]`).forEach(e=>e.classList.toggle('hl',on));
+ document.querySelectorAll('#home [data-v]').forEach(e=>{e.addEventListener('mouseenter',()=>hl(e.dataset.v,true));e.addEventListener('mouseleave',()=>hl(e.dataset.v,false));
+  if(e.tagName==='g')e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();e.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})});
+ document.querySelectorAll('.values [role=tab]').forEach(b=>{const n=+b.dataset.goal;
+  b.addEventListener('mouseenter',()=>{GOAL=n;pick(n)});b.addEventListener('focus',()=>{GOAL=n;pick(n)});b.addEventListener('click',()=>{GOAL=n;pick(n)});
+  b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const m=(n+(e.key==='ArrowRight'?1:-1)+2)%3+1;document.querySelector(`.values [data-goal="${m}"]`).focus()}})});
+}
+
+/* ---------- 상세: 전략프로젝트 ---------- */
+function showProj(n,openSub){
+ const p=D.projects.find(p=>p.no===n);if(!p)return home();
+ const goal=D.goals.find(g=>g.no===p.goal);
+ const vs=D.villages.filter(v=>refs(v.link).some(r=>r[0]===String(n)));
+ const sub=s=>`<details class="sub" id="s-${s.id}" style="--c:${COL[n]}"${s.id===openSub?' open':''}><summary><span class="id">${esc(s.id)}</span><b>${esc(s.name)}</b>${yr(s.when)}<small>${esc(s.target)}</small></summary>
+  <div class="sbody">${kv([['사업대상',s.target],['담당부서',s.dept],...s.ov])}
+  ${s.bg.length?`<h4>추진 배경</h4>${nest(s.bg)}`:''}${s.body.length?`<h4>주요 내용</h4>${nest(s.body)}`:''}${s.effect.length?`<h4>기대효과</h4>${nest(s.effect)}`:''}
+  <a class="maplink" href="${MAP}#sub-${esc(s.id)}">이 세부사업 지도에서 보기 →</a></div></details>`;
+ $('#card').innerHTML=`<div class="dhead" style="--c:${COL[n]}"><div class="pj">목표 ${p.goal} ${esc(goal?goal.name:'')} ▸ 전략 ${esc(p.strategy)} ${esc(p.strategy_name)}</div>
+  <h2>[프로젝트 ${n}] ${esc(p.name)}</h2><p>${esc(p.tag)}</p></div>
+  ${kv([['사업목표',p.aim],['사업대상',p.target],['담당부서',p.dept],['근거법령',p.law],['핵심 재원(안)',p.fund]])}
+  <section class="d"><h3>추진 배경</h3>${nest(p.bg)}</section>
+  <section class="d"><h3>세부사업 ${p.subs.length}개</h3>${p.subs.map(sub).join('')}</section>
+  <section class="d"><h3>기대효과</h3>${nest(p.effect)}</section>
+  ${vs.length?`<section class="d"><h3>연계된 마을 과제</h3><div class="chips">${vs.map(v=>`<button class="chip" data-v="${esc(v.id)}">${esc(v.li)} · ${esc(v.short||v.name)}</button>`).join('')}</div></section>`:''}
+  <a class="maplink" href="${MAP}#proj-${n}">이 프로젝트 지도에서 보기 →</a>`;
+ open();
+ if(openSub){const el=document.getElementById('s-'+openSub);el&&el.scrollIntoView({block:'start'})}
+}
+
+/* ---------- 상세: 마을 과제 ---------- */
+function showVil(id){
+ const i=D.villages.findIndex(v=>v.id===id),v=D.villages[i];if(!v)return home();
+ const goal=D.goals.find(g=>g.no===v.goal),z=D.zones.find(z=>z.name===v.zone);
+ const rs=refs(v.link).map(r=>{const p=D.projects.find(p=>p.no===+r[0]),s=p&&p.subs.find(s=>s.id===r);return s?`<button class="chip" data-s="${r}" style="border-left:4px solid ${COL[p.no]}">${r} ${esc(s.name)}</button>`:''}).join('');
+ $('#card').innerHTML=`<div class="dhead" style="--c:var(--accent)"><div class="pj">${esc(v.zone)} · 마을 과제 ${esc(v.id)} · 목표 ${v.goal} ${esc(goal?goal.name:'')}</div>
+  <h2>${esc(v.li)} — ${esc(v.name)}</h2><p>${esc(v.conf)} ${yr(v.when)}</p></div>
+  ${(v.issues_neg.length||v.issues_pos.length)?`<section class="d"><h3>지역 이슈</h3><ul class="b">${v.issues_neg.map(x=>`<li class="neg">⊝ ${esc(x)}</li>`).join('')}${v.issues_pos.map(x=>`<li class="pos">⊕ ${esc(x)}</li>`).join('')}</ul></section>`:''}
+  ${kv([['사업목표',v.aim],['사업대상',v.target],['담당부서',v.dept],['근거법령',v.law],['연계 과제',v.link]])}
+  <section class="d"><h3>배경</h3>${flat(v.why)}</section>
+  <section class="d"><h3>주요 내용</h3>${flat(v.items)}</section>
+  ${rs?`<section class="d"><h3>연계 전략 세부사업</h3><div class="chips">${rs}</div></section>`:''}
+  ${z?`<section class="d"><h3>${esc(z.name)} 발전방향</h3><p>${esc(z.dir)}</p></section>`:''}
+  <a class="maplink" href="${MAP}#vil-${i}">이 마을 지도에서 보기 →</a>`;
+ open();
+}
+
+function open(){$('#home').style.display='none';$('#detail').style.display='block';scrollTo(0,0)}
+function route(){
+ const h=location.hash.slice(1);let m;
+ if((m=h.match(/^p-(\d)$/)))return showProj(+m[1]);
+ if((m=h.match(/^s-(\d)-(\d+)$/)))return showProj(+m[1],m[1]+'-'+m[2]);
+ if((m=h.match(/^v-(\d+)-(\d+)$/)))return showVil(m[1]+'.'+m[2]);
+ $('#detail').style.display='none';$('#home').style.display='block';
+}
+const go=h=>{location.hash===h?route():location.hash=h};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-v],[data-s]');if(!b)return;
+ if(b.dataset.p)go('#p-'+b.dataset.p);else if(b.dataset.v)go('#v-'+b.dataset.v.replace('.','-'));else go('#s-'+b.dataset.s)});
+$('#back').onclick=()=>{history.pushState(null,'',location.pathname+location.search);route()};
+addEventListener('hashchange',route);
+
+const J=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+Promise.all([J('data/content.json'),J('data/minimap.json')]).then(([d,m])=>{D=d;M=m;
+ $('#title').textContent=d.meta.title;$('#sub').textContent=`${d.meta.period} · 비전·전략프로젝트 ${d.projects.length}개·마을별 특화과제 ${d.villages.length}개 · ${d.meta.updated} 기준`;
+ $('#foot').innerHTML=`${esc(d.meta.note)} 문구는 <code>data/content.json</code>에서 수정합니다.`;
+ $('#maptop').href=MAP;home();route()}).catch(()=>{$('#home').innerHTML='<p class="hint">내용 파일(data/content.json, data/minimap.json)을 불러오지 못했습니다.</p>'});
+}
+</script>
+</body>
+</html>

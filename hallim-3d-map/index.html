@@ -96,6 +96,10 @@ main{position:relative}
 .card .kv td:first-child{color:var(--mute);width:6.5em;white-space:nowrap}
 .zlab{font:700 13px/1 "IBM Plex Sans KR",sans-serif;color:#fff;padding:5px 9px;border-radius:999px;pointer-events:none;box-shadow:0 1px 4px #0004;white-space:nowrap}
 .pos{color:light-dark(#2f7d32,#8fd18f)}.neg{color:light-dark(#b23a2a,#f0a090)}
+.trk{font:700 12px/1 "IBM Plex Sans KR",sans-serif;background:#d7301f;color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 10px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px #0005}
+.trk.hot{outline:3px solid #d7301f;outline-offset:2px}
+.legend .dot{border-radius:50%}
+.legend .bar{height:4px;border-radius:2px;width:16px}
 </style>
 </head>
 <body>
@@ -108,7 +112,6 @@ main{position:relative}
  </div>
  <div class="tabs" role="tablist">
   <button role="tab" id="t-proj" aria-selected="true">전략프로젝트</button>
-  <button role="tab" id="t-com" aria-selected="false">읍 공통과제</button>
   <button role="tab" id="t-zone" aria-selected="false">권역·마을</button>
  </div>
  <div class="scroll" id="scroller">
@@ -118,11 +121,12 @@ main{position:relative}
  <details class="foot">
   <summary>자료와 표시 기준</summary>
   <ul>
-   <li>과제 정보: 「07. 보고서 원고」의 「26-1201 4장 미래비전 및 발전전략」(비전·목표·권역)·「26-1201 5장-1 전략프로젝트」(프로젝트 7·세부사업 33, ①~⑤)와 「종합_261201.xlsx」(읍 공통과제 10·마을별 특화과제 21). 명칭은 가칭, 비전·목표는 가안이며 공식 제안 아님. 연구진 검토의견은 넣지 않음.</li>
+   <li>과제 정보: 「07. 보고서 원고」의 「26-1209 4장 미래비전 및 발전전략_재편」(비전·목표·권역)·「26-1209 5장-1 전략프로젝트_재편」(프로젝트 9·세부사업 41, ①~⑤)와 「종합_261209_재편.xlsx」(마을별 특화과제 21). 12.9. 재편으로 구 읍 공통과제 10개는 전략프로젝트 세부사업으로 흡수(마을발전계획 지원 과제는 제외). 명칭은 가칭, 비전·목표는 가안이며 공식 제안 아님. 연구진 검토의견은 넣지 않음.</li>
    <li>권역: 구성안의 5개 권역을 법정리 경계로 표시(한림1·2·3리·강구리=한림리, 비양리=비양도).</li>
    <li>경계·용도지역: 브이월드 법정리 경계(LT_C_ADRI)·도시지역(LT_C_UQ111). 원도심 권역은 읍 중심지에 연접한 상업·주거계 용도지역.</li>
    <li>건물: 브이월드 GIS건물통합정보 16,770동 — 높이 정보가 없는 약 66%는 층수×3.3m 또는 3.5m로 추정. 도로: 도로명주소 도로구간.</li>
    <li>점 위치: 도로명주소 건물명, GIS건물통합정보 건물명, 도시재생 생활SOC POI(2026)에서 확인된 시설만 사용. 리 기준점은 각 리 경로당. 부지가 확정되지 않은 사업은 리·권역으로 표시.</li>
+   <li>대중교통 공백 레이어: 정류장 위치·하루 운행횟수(한 방향)는 연구진 접근성 분석용 정류장 자료, 주택 도보시간은 도로망 기준 지선이 서는 가장 가까운 정류장까지의 시간(간선·급행만 서는 정류장 제외, 보행 분당 67m, 도로망이 끊긴 주택은 직선거리×1.3 보정). 노선 경로(781~785번)는 나무위키 문서(2026.12. 확인)를 참고해 제주버스정보시스템 대조 필요. 공백 지점 설명은 이장 면담(귀덕2리 2026.10.21., 협재리 2026.11.3.) 근거.</li>
    <li>지형(DEM)은 이번 버전에 넣지 않음.</li>
   </ul>
  </details>
@@ -133,13 +137,14 @@ main{position:relative}
   <button id="b3d" aria-pressed="true">3D 기울기</button>
   <button id="bbld" aria-pressed="true">건물</button>
   <button id="bbarn" aria-pressed="false">축사 강조</button>
+  <button id="btr" aria-pressed="false">대중교통 공백</button>
   <button id="bhome">처음 화면</button>
   <button id="bzi" aria-label="확대">＋</button>
   <button id="bzo" aria-label="축소">－</button>
   <button id="bnorth" aria-label="북쪽 정렬">북쪽 ↑</button>
  </div>
  <div class="legend" id="legend"></div>
- <div class="attr">경계·도로·건물: 브이월드 · POI: 도시재생종합정보체계</div>
+ <div class="attr">경계·도로·건물: 브이월드 · POI: 도시재생종합정보체계 · 대중교통: 연구진 분석</div>
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
@@ -154,7 +159,7 @@ const probe=document.createElement('i');probe.style.display='none';document.body
 const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
 const EUP=[[126.213,33.322],[126.376,33.447]];
 const SRC={V:'브이월드 도로명주소 건물',G:'GIS건물통합정보 건물명',C:'도시재생 생활SOC POI(2026)'};
-const COL={1:'#e4572e',2:'#5b4bdb',3:'#c9a227',4:'#1b8fd1',5:'#d6336c',6:'#2f9e44',7:'#f08c00'};
+const COL={1:'#e4572e',2:'#0b7285',3:'#d6336c',4:'#2f9e44',5:'#82c91e',6:'#f08c00',7:'#1b8fd1',8:'#c9a227',9:'#5b4bdb'};
 const yr=w=>`<span class="yr" title="추진연도">${['단기','중기','장기'].map((k,i)=>`<i class="${w&&w[i]?'on':''}">${k}</i>`).join('')}</span>`;
 const hid=s=>s.replace(/\./g,'-');
 let D,LI,CORE,ZN,mode='proj',hidden=new Set(),pins={},vils={},zlabs=[],is3d=true;
@@ -186,12 +191,58 @@ const bldColor=barn=>['match',['get','u'],...Object.entries(BC).flatMap(([k,v])=
 function legend(){const l=$('#legend');let h='';
  if(mode==='proj')h=`<div><b>전략프로젝트</b></div>`+D.projects.map(p=>`<div><i style="background:${COL[p.no]}"></i>${p.no}. ${esc(p.name.split('—')[0].trim())}</div>`).join('')+`<div style="margin-top:6px">리 색: 연계 세부사업 수</div><div><small>적음</small><span class="ramp"></span><small>많음</small></div>`;
  else h=`<div><b>권역</b></div>`+D.zones.map(z=>`<div><i style="background:${z.color}"></i>${esc(z.name)}</div>`).join('')+`<div><small>마을 표지 = 리 경로당 위치, 점선 = 잠정</small></div>`;
+ if(trOn())h+=`<div style="margin-top:6px"><b>대중교통 공백</b></div><div><i class="bar" style="background:#c2185b;height:6px"></i>제안 노선(협재로→월림 / 781번 리사무소 연장)</div><div><i class="dot" style="background:#ffd54f;outline:2px solid #c2185b"></i>제안 정류장</div><div><i class="bar" style="background:repeating-linear-gradient(90deg,#c2185b 0 5px,transparent 5px 8px)"></i>점선: 순환 복귀(협재)·호출 경유(귀덕)</div><div><i class="bar" style="background:#d7301f"></i>버스 미운행 도로(협재로 지선·명재로)</div>`+
+  Object.entries(SK).map(([k,c])=>`<div><i class="dot" style="background:${c}"></i>정류장(${k})</div>`).join('')+
+  `<div style="margin-top:4px">주택→지선 정류장 도보</div>`+WB.map(([a,c,t])=>`<div><i class="dot" style="background:${c}"></i>${t}</div>`).join('');
  l.innerHTML=h+`<div style="margin-top:6px"><b>건물 용도</b></div>`+['주거','근생','축사','창고','교육'].map(k=>`<div><i style="background:${k==='축사'&&barnOn()?'#d6402b':BC[k]}"></i>${k}</div>`).join('')}
+
+/* ---------- 대중교통 공백 레이어 ---------- */
+const SK={'지선':'#2b6cb0','지선+간선·급행':'#4a5fa8','간선·급행만':'#1f3b73'};
+const WB=[[5,'#1a9850','5분 이내'],[10,'#a6d96a','5~10분'],[15,'#fdae61','10~15분'],[30,'#f46d43','15~30분'],[999,'#a50026','30분 초과']];
+let TR=null,trLoading=null,trks={};
+const trOn=()=>$('#btr').getAttribute('aria-pressed')==='true';
+const TRL=['tr-house','tr-gap','tr-prop-casing','tr-prop','tr-propx','tr-stop','tr-pstop'];
+function loadTransit(){if(TR)return Promise.resolve(TR);if(trLoading)return trLoading;
+ trLoading=fetch('data/transit.json').then(r=>{if(!r.ok)throw new Error('transit');return r.json()}).then(t=>{TR=t;
+  map.addSource('transit',{type:'geojson',data:t});
+  map.addLayer({id:'tr-house',type:'circle',source:'transit',filter:['==',['get','k'],'house'],layout:{visibility:'none'},paint:{
+   'circle-color':['step',['get','m'],WB[0][1],5,WB[1][1],10,WB[2][1],15,WB[3][1],30,WB[4][1]],
+   'circle-radius':['interpolate',['linear'],['zoom'],11,1.6,15,4.5],'circle-stroke-color':'#fff','circle-stroke-width':['interpolate',['linear'],['zoom'],12,0,15,.8]}});
+  map.addLayer({id:'tr-gap',type:'line',source:'transit',filter:['==',['get','k'],'gap'],layout:{visibility:'none','line-cap':'round'},paint:{
+   'line-color':'#d7301f','line-width':['interpolate',['linear'],['zoom'],11,2.5,15,7]}});
+  map.addLayer({id:'tr-prop-casing',type:'line',source:'transit',filter:['==',['get','k'],'prop'],layout:{visibility:'none','line-cap':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],11,6,15,14]}});
+  map.addLayer({id:'tr-prop',type:'line',source:'transit',filter:['==',['get','k'],'prop'],layout:{visibility:'none','line-cap':'round'},paint:{'line-color':'#c2185b','line-width':['interpolate',['linear'],['zoom'],11,4,15,10]}});
+  map.addLayer({id:'tr-propx',type:'line',source:'transit',filter:['==',['get','k'],'propx'],layout:{visibility:'none'},paint:{'line-color':'#c2185b','line-opacity':.85,'line-width':['interpolate',['linear'],['zoom'],11,2,15,4],'line-dasharray':[2,1.5]}});
+  map.addLayer({id:'tr-stop',type:'circle',source:'transit',filter:['==',['get','k'],'stop'],layout:{visibility:'none'},paint:{
+   'circle-color':['match',['get','kind'],...Object.entries(SK).flat(),'#2b6cb0'],
+   'circle-radius':['interpolate',['linear'],['get','t'],0,3.5,60,6,130,9],'circle-stroke-color':'#fff','circle-stroke-width':1.5}});
+  map.addLayer({id:'tr-pstop',type:'circle',source:'transit',filter:['==',['get','k'],'pstop'],layout:{visibility:'none'},paint:{'circle-color':'#ffd54f','circle-radius':['interpolate',['linear'],['zoom'],11,5,15,10],'circle-stroke-color':'#c2185b','circle-stroke-width':3}});
+  map.on('click','tr-pstop',()=>go('tr-gwideok2'));map.on('mouseenter','tr-pstop',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','tr-pstop',()=>map.getCanvas().style.cursor='');
+  t.features.filter(f=>f.properties.k==='issue').forEach(f=>{const el=document.createElement('button');el.className='trk';el.textContent='⚠ '+f.properties.name.split('—')[0].trim();
+   el.setAttribute('aria-label',f.properties.name);el.addEventListener('click',e=>{e.stopPropagation();go('tr-'+f.properties.id)});
+   trks[f.properties.id]=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(f.geometry.coordinates)});
+  ['tr-stop','tr-gap','tr-house'].forEach(id=>{map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',id,()=>map.getCanvas().style.cursor='')});
+  map.on('click','tr-stop',e=>{const p=e.features[0].properties;show(`<div class="card"><div class="pj" style="color:var(--mute)">대중교통 · 정류장</div><h2>정류장(${esc(p.kind)})</h2>
+   <table class="kv"><tr><td>하루 운행</td><td>${p.t}회(한 방향)</td></tr><tr><td>급행 운행</td><td>${p.b}회</td></tr><tr><td>노선 계통</td><td>${p.n}개</td></tr></table>
+   <div class="note">'간선·급행만'은 지선이 서지 않는 정류장. 정류장 이름·노선 번호는 제주버스정보시스템에서 확인</div></div>`)});
+  map.on('click','tr-gap',()=>go('tr-hyeopjae'));map.on('click','tr-prop',e=>go(e.lngLat.lat>33.42?'tr-gwideok2':'tr-hyeopjae'));map.on('click','tr-propx',e=>go(e.lngLat.lat>33.42?'tr-gwideok2':'tr-hyeopjae'));
+  ['tr-prop','tr-propx'].forEach(id=>{map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',id,()=>map.getCanvas().style.cursor='')});
+  return t}).catch(e=>{trLoading=null;throw e});return trLoading}
+function setTransit(on){$('#btr').setAttribute('aria-pressed',String(on));legend();
+ return loadTransit().then(()=>{TRL.forEach(id=>map.setLayoutProperty(id,'visibility',on?'visible':'none'));Object.values(trks).forEach(m=>on?m.addTo(map):m.remove())})}
+function showIssue(id){setTransit(true).then(()=>{const f=TR.features.find(f=>f.properties.k==='issue'&&f.properties.id===id);if(!f)return;const p=f.properties;
+ Object.entries(trks).forEach(([k,m])=>m.getElement().classList.toggle('hot',k===id));
+ const li=id==='gwideok2'?'귀덕2리':'협재리',vi=D.villages.findIndex(v=>v.li===li);
+ show(`<div class="card" style="--c:#d7301f"><div class="pj">대중교통 공백 지점</div><h2>${esc(p.name)}</h2><ul>${(typeof p.lines==='string'?JSON.parse(p.lines):p.lines).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="note">근거: ${esc(p.src)}</div>${vi>=0?`<h3>마을별 특화과제</h3><button class="item" data-v="${esc(li)}"><b>${esc(li)}</b><small>${esc(D.villages[vi].name)}</small></button>`:''}</div>`);
+ setSel([liF(id==='gwideok2'?'귀덕리':'협재리')].filter(Boolean),'#d7301f');
+ map.flyTo({center:id==='gwideok2'?[126.2765,33.4375]:[126.2485,33.3720],zoom:id==='gwideok2'?14.1:13.1,pitch:is3d?50:0,duration:900})}).catch(()=>show('<div class="card"><p>대중교통 자료(data/transit.json)를 불러오지 못했습니다.</p></div>'))}
 
 /* ---------- 목록 ---------- */
 function renderList(){const L=$('#list');$('#detail').classList.remove('on');L.style.display='';
- if(mode==='proj')L.innerHTML=[...D.projects].sort((a,b)=>a.no-b.no).map(p=>`<div class="grp" style="--c:${COL[p.no]};margin-top:18px"><span class="sw"></span><h2><button class="item" style="padding:0" data-p="${p.no}">[프로젝트 ${p.no}] ${esc(p.name.split('—')[0].trim())}</button></h2><button class="tog" data-t="${p.no}">${hidden.has(p.no)?'보이기':'숨기기'}</button></div><div class="strat">목표 ${p.goal} ▸ 전략 ${p.strategy} ${esc(p.strategy_name)}</div>`+
-  D.subs.filter(s=>s.pno===p.no).map(s=>`<button class="item" style="--c:${COL[p.no]}" data-s="${s.id}"><span class="id">${s.id}</span><b>${esc(s.name)}</b><small>${esc(s.target)}${yr(s.when)}</small></button>`).join('')).join('');
+ if(mode==='proj')L.innerHTML=D.goals.map(g=>`<div class="goal">목표 ${g.no}. ${esc(g.name)}</div>`+g.strategies.map(st=>{const p=D.projects.find(p=>p.strategy===st.no);if(!p)return'';
+  return `<div class="strat">전략 ${st.no} ${esc(st.name)}</div><div class="grp" style="--c:${COL[p.no]}"><span class="sw"></span><h2><button class="item" style="padding:0" data-p="${p.no}">[프로젝트 ${p.no}] ${esc(p.name.split('—')[0].trim())}</button></h2><button class="tog" data-t="${p.no}">${hidden.has(p.no)?'보이기':'숨기기'}</button></div>`+
+  D.subs.filter(s=>s.pno===p.no).map(s=>`<button class="item" style="--c:${COL[p.no]}" data-s="${s.id}"><span class="id">${s.id}</span><b>${esc(s.name)}</b><small>${esc(s.target)}${yr(s.when)}</small></button>`).join('')}).join('')).join('');
  else if(mode==='zone')L.innerHTML=D.zones.map((z,i)=>`<div class="grp" style="--c:${z.color}"><span class="sw"></span><h2><button class="item" style="padding:0" data-z="${i}">${esc(z.name)}</button></h2></div><div class="strat" style="margin-bottom:4px">${esc(z.dir)}</div>`+
   D.villages.filter(v=>v.zone===z.name).map(v=>`<button class="item" data-v="${esc(v.li)}"><b>${esc(v.li)}</b>${v.tent?'<span class="tag warn">잠정</span>':''}<small>[마을 ${v.id}] ${esc(v.name)}</small></button>`).join('')).join('');
  else L.innerHTML=D.goals.map(g=>`<div class="goal">목표 ${g.no}. ${esc(g.name)}</div>`+D.common.filter(c=>c.id[0]==g.no).map(c=>`<button class="item" data-c="${c.id}"><span class="id" style="--c:var(--accent)">${c.id}</span><b>${esc(c.name)}</b><small>${esc(c.target)}${yr(c.when)}</small></button>`).join('')).join('');
@@ -264,12 +315,12 @@ function showLi(id){const rel=(D.links[id]||[]).map(sub),vs=D.villages.filter(v=
  <h3>마을별 특화과제</h3>${vs.map(v=>`<button class="item" data-v="${esc(v.li)}"><b>${esc(v.li)}</b><small>${esc(v.name)}</small></button>`).join('')||'<p>—</p>'}
  <h3>연계 전략 세부사업 ${rel.length}건</h3>${rel.map(subBtn).join('')}<div class="note">읍 전체 대상 사업(1-4, 6-2)과 원도심 권역 사업 포함</div></div>`)}
 
-function route(){const m=location.hash.slice(1).match(/^(sub|proj|zone|vil|com|li)-(.+)$/);clearSel();if(!m){renderList();return}
- ({sub:()=>showSub(m[2]),proj:()=>showProj(+m[2]),zone:()=>showZone(+m[2]),vil:()=>showVil(+m[2]),com:()=>showCom(m[2]),li:()=>showLi(LI.features[+m[2]]?.properties.id)})[m[1]]()}
+function route(){const m=location.hash.slice(1).match(/^(sub|proj|zone|vil|com|li|tr)-(.+)$/);clearSel();Object.values(trks).forEach(k=>k.getElement().classList.remove('hot'));if(!m){renderList();return}
+ ({sub:()=>showSub(m[2]),proj:()=>showProj(+m[2]),zone:()=>showZone(+m[2]),vil:()=>showVil(+m[2]),com:()=>showCom(m[2]),li:()=>showLi(LI.features[+m[2]]?.properties.id),tr:()=>showIssue(m[2])})[m[1]]()}
 addEventListener('hashchange',route);
-function setMode(m,keep){mode=m;['proj','zone','com'].forEach(k=>$('#t-'+k).setAttribute('aria-selected',String(k===m)));legend();
+function setMode(m,keep){mode=m;['proj','zone'].forEach(k=>$('#t-'+k).setAttribute('aria-selected',String(k===m)));legend();
  if(!keep){history.replaceState(null,'',location.pathname+location.search);clearSel();renderList()}else{$('#list').style.display='none';refreshMarkers()}}
-$('#t-proj').onclick=()=>setMode('proj');$('#t-zone').onclick=()=>setMode('zone');$('#t-com').onclick=()=>setMode('com');
+$('#t-proj').onclick=()=>setMode('proj');$('#t-zone').onclick=()=>setMode('zone')
 
 /* ---------- 마커 ---------- */
 function buildMarkers(){const by={};D.subs.forEach(s=>s.pts.forEach(k=>(by[k]=by[k]||[]).push(s)));
@@ -308,6 +359,7 @@ map.on('load',async()=>{
  J('data/bldg.json').then(b=>{map.addSource('bldg',{type:'geojson',data:b});
   map.addLayer({id:'bldg',type:'fill-extrusion',source:'bldg',minzoom:11,paint:{'fill-extrusion-color':bldColor(barnOn()),'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.92}},'sel-fill');window.__ready=true}).catch(()=>{window.__ready=true});
  map.on('click','li-fill',e=>{const f=e.features[0];if(!f)return;
+  if(map.getLayer('tr-stop')&&trOn()&&map.queryRenderedFeatures(e.point,{layers:['tr-stop','tr-gap','tr-prop','tr-propx','tr-pstop']}).length)return;
   if(mode==='zone'){const i=D.zones.findIndex(z=>z.legal.includes(f.properties.id));if(i>=0){go('zone-'+i);return}}
   go('li-'+LI.features.findIndex(x=>x.properties.id===f.properties.id))});
  map.on('mouseenter','li-fill',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','li-fill',()=>map.getCanvas().style.cursor='')});
@@ -316,6 +368,7 @@ $('#b3d').onclick=e=>{is3d=!is3d;e.currentTarget.setAttribute('aria-pressed',Str
 $('#bbld').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));map.getLayer('bldg')&&map.setLayoutProperty('bldg','visibility',on?'visible':'none')};
 $('#bbarn').onclick=e=>{const on=!barnOn();e.currentTarget.setAttribute('aria-pressed',String(on));map.getLayer('bldg')&&map.setPaintProperty('bldg','fill-extrusion-color',bldColor(on));legend();
  if(on&&map.getZoom()<11.8)map.easeTo({center:[126.305,33.37],zoom:12.6,duration:700})};
+$('#btr').onclick=()=>{const on=!trOn();setTransit(on).then(()=>{if(on&&map.getZoom()<12.3)map.easeTo({center:[126.265,33.405],zoom:12.6,duration:700})}).catch(()=>{$('#btr').setAttribute('aria-pressed','false');legend()})};
 $('#bzi').onclick=()=>map.zoomIn();$('#bzo').onclick=()=>map.zoomOut();$('#bnorth').onclick=()=>map.easeTo({bearing:0,duration:500});
 $('#bhome').onclick=()=>map.fitBounds(EUP,{padding:30,pitch:is3d?40:0,bearing:0,duration:900});
 map.on('zoomend',()=>$('#map').classList.toggle('labels',map.getZoom()>=13.3));
