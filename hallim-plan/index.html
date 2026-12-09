@@ -51,20 +51,23 @@ a{color:var(--accent)}
 .ptile .kw{font-size:13px;color:var(--mute);line-height:1.5}
 .base{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
 .base h2{font-size:17px}.base>p{margin:2px 0 10px;font-size:13px;color:var(--mute)}
-.vwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
-.mini{position:sticky;top:12px}.mini svg{width:100%;height:auto;display:block}
-.mini .lg{fill:var(--zc);fill-opacity:.16;stroke:var(--zc);stroke-opacity:.55;stroke-width:1}
-.mini .lt{font-size:13px;fill:var(--mute);text-anchor:middle;pointer-events:none}
-.mini .dot{cursor:pointer}.mini .dot circle{fill:var(--zc);stroke:var(--panel);stroke-width:2.5;transition:r .12s,opacity .15s}
-.mini .dot text{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px;opacity:0;pointer-events:none}
-.mini .dot:hover text,.mini .dot.hl text{opacity:1}.mini .dot:hover circle,.mini .dot.hl circle{r:10}
-.mini .dot.dim circle{opacity:.3}
+.vwrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:20px;align-items:start}
+.mini{position:sticky;top:12px}.mini svg{width:100%;height:auto;display:block;border-radius:10px}
+.mini .sea{fill:light-dark(#e3ecec,#14252a)}
+.mini .land{fill:light-dark(#f7f4ec,#232826);stroke:light-dark(#d8d2c4,#3a403c);stroke-width:.8}
+.mini .zf{fill:var(--zc);fill-opacity:.13;stroke:var(--zc);stroke-width:1.8;stroke-linejoin:round}
+.mini .lt{font-size:12.5px;font-weight:700;fill:light-dark(#2f3633,#dfe5e1);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:light-dark(rgb(247 244 236/.9),rgb(35 40 38/.9));stroke-width:3px}
+.mini .zt{font-size:15px;font-weight:700;fill:var(--zc);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:light-dark(#f7f4ec,#232826);stroke-width:4px;letter-spacing:.02em}
+.mini .dot{cursor:pointer}.mini .dot circle{fill:var(--zc);stroke:light-dark(#fff,#141816);stroke-width:2;transition:r .12s,opacity .15s}
+.mini .dot text{font-size:14px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:light-dark(#fff,#141816);stroke-width:4px;opacity:0;pointer-events:none}
+.mini .dot:hover text,.mini .dot.hl text,.mini .dot:focus-visible text{opacity:1}.mini .dot:hover circle,.mini .dot.hl circle{r:9}
+.mini .dot.dim circle{opacity:.28}
 .mini small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
-.zlist{display:grid;gap:12px}
+.zlist{display:grid;gap:14px}
 .zone h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0}
 .zone h3 i{width:12px;height:12px;border-radius:3px;background:var(--zc);flex:none}
-.zone>p{margin:2px 0 4px 20px;font-size:13px;color:var(--mute)}
-.zone .vchip{padding-left:20px}
+.zone>p{margin:2px 0 4px 20px;font-size:13px;color:var(--mute);line-height:1.45}
+.zone .vchip{padding:3px 6px 3px 20px}.zone .vchip span{font-size:12.5px}
 .vchip.dim{opacity:.4}.vchip.hl{background:var(--chip)}
 .vchip{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:5px 6px;cursor:pointer}
 .vchip:hover{background:var(--chip)}
@@ -147,10 +150,14 @@ function home(){
  const zlist=D.zones.map(z=>{const vs=D.villages.filter(v=>v.zone===z.name);
   return `<div class="zone" style="--zc:${ZC[z.name]||'var(--accent)'}"><h3><i></i>${esc(z.name)} <small style="color:var(--mute);font-weight:400">${vs.length}개 리</small></h3><p>${esc(z.dir)}</p>${vs.map(vbtn).join('')}</div>`}).join('');
  const vz=Object.fromEntries(D.villages.map(v=>[v.id,v]));
+ const [VX,VY,VW,VH]=M.viewBox.split(' ');
  const mini=`<svg viewBox="${M.viewBox}" role="img" aria-label="한림읍 법정리와 마을별 특화과제 위치">
-  ${M.shapes.map(g=>`<path class="lg" style="--zc:${ZC[g.zone]||'#999'}" d="${g.d}"><title>${esc(g.id)}</title></path>`).join('')}
+  <rect class="sea" x="${VX}" y="${VY}" width="${VW}" height="${VH}"/>
+  ${M.shapes.map(g=>`<path class="land" d="${g.d}"><title>${esc(g.id)}</title></path>`).join('')}
+  ${M.zones.map(z=>`<path class="zf" style="--zc:${z.color}" d="${z.d}"/>`).join('')}
   ${M.shapes.map(g=>`<text class="lt" x="${g.lx}" y="${g.ly}">${esc(g.id)}</text>`).join('')}
-  ${M.dots.map(d=>{const v=vz[d.id];if(!v)return'';return `<g class="dot" data-v="${esc(v.id)}" data-vg="${v.goal}" style="--zc:${ZC[v.zone]||'var(--accent)'}" tabindex="0" role="button" aria-label="${esc(v.li)} ${esc(v.short)}"><circle cx="${d.x}" cy="${d.y}" r="7"/><text x="${d.x+11}" y="${d.y+4}">${esc(v.li)}</text></g>`}).join('')}</svg>`;
+  ${M.zones.map(z=>`<text class="zt" style="--zc:${z.color}" x="${z.lx}" y="${z.ly-18}">${esc(z.name)}</text>`).join('')}
+  ${M.dots.map(d=>{const v=vz[d.id];if(!v)return'';return `<g class="dot" data-v="${esc(v.id)}" data-vg="${v.goal}" style="--zc:${ZC[v.zone]||'var(--accent)'}" tabindex="0" role="button" aria-label="${esc(v.li)} ${esc(v.short)}"><circle cx="${d.x}" cy="${d.y}" r="6.5"/><text x="${d.x+11}" y="${d.y+5}">${esc(v.li)}</text></g>`}).join('')}</svg>`;
  $('#home').innerHTML=`<div class="house">
   <div class="roof"><small>비전</small><b>“${esc(D.vision)}”</b></div>
   <div class="values" role="tablist" aria-label="핵심 가치별 목표">${D.values.map((v,i)=>`<button role="tab" data-goal="${i+1}" aria-selected="false" aria-controls="goal-panel"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('')}</div>
